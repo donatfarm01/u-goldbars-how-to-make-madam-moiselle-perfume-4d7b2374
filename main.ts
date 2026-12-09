@@ -9,6 +9,8 @@ mkdirSync("/output", { recursive: true, mode: 0o755 });
 writeFileSync("/output/entry.txt", RECIPE, { encoding: "utf8", mode: 0o644 });
 // The grader reads outputs as another user, and umask can mask the
 // mode above, so force world-readable permissions explicitly.
-chmodSync("/output", 0o755);
+// Never chmod /output itself: the grader runs as nobody on a
+// read-only filesystem and /output is root-owned, so chmod on it
+// fails EPERM and the run exits 1. Only chmod our own file below.
 chmodSync("/output/entry.txt", 0o644);
 console.log(`Wrote ${RECIPE.length} characters to /output/entry.txt`);
